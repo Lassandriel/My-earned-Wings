@@ -43,6 +43,13 @@ export interface GameState {
   // at a time; the housing UI lets you switch between owned homes.
   ownedHomes: HomeId[];
   npcProgress: Record<string, number>;
+  // Runtime bumps to NPC arc length, keyed by NPC id. `extendNPCArc`
+  // writes here instead of mutating the registry: content.get() rebuilds
+  // an NPC object on every lookup (defaults spread), so a registry
+  // mutation would be thrown away, and the registry isn't persisted, so
+  // it would not survive a reload either. content.get() adds the bonus
+  // on top of the authored maxProgress when handing an NPC back.
+  npcArcBonus: Record<string, number>;
   activeBuffs: Record<
     string,
     {

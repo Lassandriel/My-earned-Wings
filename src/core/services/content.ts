@@ -12,6 +12,23 @@ export const createContentService = (registries: Registries) => ({
     npcActions: {} as Record<string, any[]>,
   },
 
+  /**
+   * Late-bound accessor for the live game state, wired by
+   * createGameServices() once the engine state exists.
+   *
+   * Only `get()` uses it, and only for NPCs: `extendNPCArc` records its
+   * arc extensions in `state.npcArcBonus` (they have to be persisted, and
+   * the registry isn't), so the effective maxProgress is only knowable
+   * with the state in hand. Left null in unit tests that construct the
+   * service directly — the bonus is then treated as 0, which is the
+   * authored value.
+   */
+  stateRef: null as (() => GameState | null) | null,
+
+  bindState(getState: () => GameState | null) {
+    this.stateRef = getState;
+  },
+
   getAll<T = any>(type: keyof Registries): Record<string, T> {
     return (this.registries[type] as any) || {};
   },
@@ -56,7 +73,18 @@ export const createContentService = (registries: Registries) => ({
     };
 
     if (detectedType && defaults[detectedType]) {
-      return { ...defaults[detectedType], ...data } as T;
+      const merged = { ...defaults[detectedType], ...data };
+
+      // Apply any runtime arc extension. Note this happens on the merged
+      // copy, not on `data` — the registry entry keeps the authored value,
+      // so the bonus is applied exactly once per lookup no matter how
+      // often the NPC is read.
+      if (detectedType === 'npcs') {
+        const bonus = this.stateRef?.()?.npcArcBonus?.[id] || 0;
+        if (bonus > 0) merged.maxProgress = (merged.maxProgress || 0) + bonus;
+      }
+
+      return merged as T;
     }
 
     return data as T;

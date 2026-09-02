@@ -40,6 +40,13 @@ export function createGameServices(opts: CreateServicesOpts) {
     ...systems,
   };
 
+  // The content service needs to read state to resolve an NPC's effective
+  // maxProgress (authored value + npcArcBonus). It can't be handed the
+  // state at construction — the state doesn't exist yet — so it gets an
+  // accessor that resolves lazily through the same services.gameState
+  // every other engine consumer reads.
+  services.content.bindState(() => services.gameState);
+
   // Late-bind services into systems that injected dependencies via closure.
   // Several "services" are really store methods (addLog, playSound, t, saveGame).
   // We can't reference store.* at this point because the Alpine store isn't

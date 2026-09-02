@@ -20,6 +20,7 @@ const createMockState = (overrides: Partial<GameState> = {}): GameState => {
     shadowSlots: 3,
     activeShadows: [],
     unlockedNPCs: [],
+    npcArcBonus: {},
     unlockedRecipes: [],
     discoveredItems: [],
     currentObjective: null,
@@ -149,6 +150,43 @@ describe('Action System', () => {
       actions.effectHandlers.setFlag!(state, { type: 'setFlag', flag: 'lumber_mill' as any, value: false });
 
       expect(state.activeProducers).not.toContain('lumber_mill');
+    });
+
+    // Regression guard: extendNPCArc used to mutate the object returned by
+    // content.get(). That object is rebuilt per lookup (type defaults are
+    // spread over the registry entry), so the bump was silently discarded
+    // and every arc extension in Vandara/Luxana was dead. The bonus now
+    // lives in state, where it is also persisted across a reload.
+    it('extendNPCArc records the bump in state instead of the registry', () => {
+      const registryEntry = { id: 'npc-x', maxProgress: 4 };
+      mockContent.get.mockImplementation(() => registryEntry);
+      const state = createMockState();
+
+      actions.effectHandlers.extendNPCArc!(state, { type: 'extendNPCArc', npcId: 'npc-x' as any, by: 2 });
+
+      expect(state.npcArcBonus['npc-x']).toBe(2);
+      expect(registryEntry.maxProgress).toBe(4); // registry untouched
+    });
+
+    it('extendNPCArc accumulates repeated bumps and defaults to +1', () => {
+      mockContent.get.mockImplementation(() => ({ id: 'npc-x', maxProgress: 4 }));
+      const state = createMockState();
+
+      actions.effectHandlers.extendNPCArc!(state, { type: 'extendNPCArc', npcId: 'npc-x' as any });
+      actions.effectHandlers.extendNPCArc!(state, { type: 'extendNPCArc', npcId: 'npc-x' as any, by: 3 });
+
+      expect(state.npcArcBonus['npc-x']).toBe(4);
+    });
+
+    it('extendNPCArc ignores unknown NPCs and non-positive deltas', () => {
+      mockContent.get.mockImplementation(() => null);
+      const state = createMockState();
+      actions.effectHandlers.extendNPCArc!(state, { type: 'extendNPCArc', npcId: 'npc-nope' as any });
+      expect(state.npcArcBonus['npc-nope']).toBeUndefined();
+
+      mockContent.get.mockImplementation(() => ({ id: 'npc-x', maxProgress: 4 }));
+      actions.effectHandlers.extendNPCArc!(state, { type: 'extendNPCArc', npcId: 'npc-x' as any, by: 0 });
+      expect(state.npcArcBonus['npc-x']).toBeUndefined();
     });
 
     it('unlockNPC appends to unlockedNPCs without duplicating', () => {

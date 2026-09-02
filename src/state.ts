@@ -37,6 +37,9 @@ export const initialState: Partial<GameState> = {
     'read_book_2_complete': false,
   },
   npcProgress: {},
+  // Filled by extendNPCArc at runtime; saved because it is part of
+  // initialState (persistence walks its keys).
+  npcArcBonus: {},
   activeBuffs: {},
   activeProducers: [], // NEW
 

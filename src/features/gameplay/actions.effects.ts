@@ -178,16 +178,24 @@ export function registerBuiltinEffects(
   // bumps the NPC's max from N to N+1, surfacing the next beat with
   // no spoiler before the achievement.
   //
-  // We mutate the registry entry directly because the engine reads
-  // `npc.maxProgress` live every render (no cache). Alpine reactivity
-  // picks the change up on the next render because the surrounding
-  // action click already triggers UI sync.
-  registerEffect('extendNPCArc', (_game, { npcId, by }) => {
+  // The bump is recorded in state, not in the registry. Two reasons:
+  // content.get() rebuilds an NPC object on every lookup (it spreads
+  // type defaults over the registry entry), so a mutation of what it
+  // returns lands on a throwaway copy; and the registry is rebuilt from
+  // generated content on every boot, so even a successful mutation would
+  // not survive a reload. content.get() adds npcArcBonus back on top when
+  // handing an NPC out, so the engine still reads the effective
+  // `npc.maxProgress` live every render, and Alpine picks the change up
+  // on the next render because the surrounding action click already
+  // triggers UI sync.
+  registerEffect('extendNPCArc', (game, { npcId, by }) => {
     const delta = typeof by === 'number' ? by : 1;
     if (delta <= 0) return;
-    const npc = svc().content.get<NPCDefinition>(npcId, 'npcs');
-    if (!npc) return;
-    npc.maxProgress = (npc.maxProgress || 0) + delta;
+    // Guard against a typo'd id silently inflating a bonus for an NPC
+    // that doesn't exist. `silent` keeps content.get from warning twice.
+    if (!svc().content.get<NPCDefinition>(npcId, 'npcs', true)) return;
+    if (!game.npcArcBonus) game.npcArcBonus = {};
+    game.npcArcBonus[npcId] = (game.npcArcBonus[npcId] || 0) + delta;
   });
 
   // Raises the shadow-slot cap. Each addon's culminating beat (Sariel's

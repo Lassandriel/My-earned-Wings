@@ -22,7 +22,7 @@ export const createBootSystem = () => {
       const state = { ...baseState } as GameState;
       
       // Deep clone only specific data-heavy objects to avoid reference sharing
-      const DATA_FIELDS = ['resources', 'limits', 'stats', 'flags', 'npcProgress', 'activeBuffs', 'activeProducers', 'counters', 'settings'] as const;
+      const DATA_FIELDS = ['resources', 'limits', 'stats', 'flags', 'npcProgress', 'npcArcBonus', 'activeBuffs', 'activeProducers', 'counters', 'settings'] as const;
       DATA_FIELDS.forEach(field => {
         if (baseState[field]) {
           (state as unknown as Record<string, unknown>)[field] = JSON.parse(JSON.stringify(baseState[field]));
