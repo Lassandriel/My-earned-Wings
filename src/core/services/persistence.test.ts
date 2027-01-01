@@ -1,5 +1,6 @@
-import { describe, it, expect } from 'vitest';
-import { decodeRawSave } from './persistence';
+import { afterEach, describe, it, expect, vi } from 'vitest';
+import { createPersistenceSystem, decodeRawSave } from './persistence';
+import type { GameState } from '../../types/game';
 
 /**
  * decodeRawSave is the pure entry point used by loadGame() to turn a raw
@@ -66,5 +67,28 @@ describe('decodeRawSave (corruption recovery)', () => {
     if (!result.ok) {
       expect(['decompress_error', 'parse_error']).toContain(result.reason);
     }
+  });
+});
+
+describe('loadGame', () => {
+  afterEach(() => vi.unstubAllGlobals());
+
+  it('keeps the game version when the save carries the legacy `version` field', async () => {
+    const save = JSON.stringify({ playerName: 'Lassi', schemaVersion: 2, version: 2 });
+    vi.stubGlobal('window', {});
+    vi.stubGlobal('localStorage', { getItem: () => save });
+
+    const store = {
+      version: '1.7.0',
+      playerName: '',
+      t: (key: string) => key,
+      bus: { emit: () => {} },
+      EVENTS: {},
+    } as unknown as GameState;
+
+    const persistence = createPersistenceSystem({ playerName: '' });
+    expect(await persistence.loadGame(store)).toBe(true);
+    expect(store.playerName).toBe('Lassi');
+    expect((store as unknown as { version: string }).version).toBe('1.7.0');
   });
 });
