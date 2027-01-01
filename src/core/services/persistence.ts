@@ -198,7 +198,10 @@ export const createPersistenceSystem = (initialState: Partial<GameState>) => {
     const fromVersion = (data.schemaVersion as number) || (data.version as number) || 1;
     runMigrations(data as Record<string, unknown>, fromVersion);
     data.schemaVersion = SAVE_SCHEMA_VERSION;
-    data.version = SAVE_SCHEMA_VERSION; // legacy alias
+    // `version` in a save is a legacy alias of schemaVersion, but on the store
+    // it holds the game version shown in the menu. Drop it so the merge in
+    // loadGame() does not turn "v1.7.0" into "v2".
+    delete data.version;
 
     return data;
   };
