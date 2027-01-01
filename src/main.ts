@@ -58,6 +58,10 @@ const gameStoreObject: Partial<GameState> & Record<string, unknown> = {
   // forgetting to bump it when package.json moves.
   version: GAME_VERSION,
 
+  // Shows the header's Dev Tools button. Development only, so players of
+  // the packaged .exe and the website never see it.
+  showDevTools: import.meta.env.DEV && !!window.electronAPI?.openDevtools,
+
   // UI State
   view: 'menu',
   hoveredAction: null,

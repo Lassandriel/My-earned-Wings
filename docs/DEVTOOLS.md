@@ -18,7 +18,7 @@ Aktuell **read-only Browser** für alle Registries plus **Live-Cheats**. Editor-
 2. Im Hauptfenster ganz oben rechts neben dem ⚙️ Button erscheint ein **🛠️ Werkzeug-Icon**
 3. Drauf klicken → zweites Fenster öffnet sich
 
-> **Hinweis:** Das 🛠️ Icon ist *nur sichtbar wenn der Spielstand in Electron läuft* (also wenn `window.electronAPI.openDevtools` existiert). In der nackten Browser-Vorschau (`vite` ohne Electron) ist es nicht da.
+> **Hinweis:** Das 🛠️ Icon ist *nur beim Entwickeln in Electron sichtbar* (`npm run dev`), nicht in der fertigen .exe. In der nackten Browser-Vorschau (`vite` ohne Electron) ist es nicht da.
 
 Falls du das Dev-Tools-Fenster schließt, öffnet ein erneuter Klick auf 🛠️ es einfach wieder. Falls es bereits offen ist, holt der Klick es nach vorne.
 

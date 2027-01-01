@@ -69,19 +69,21 @@
 
           <!-- Header Actions (Settings & Fullscreen) -->
           <div class="header-actions">
-            <!-- Dev Tools Button (Electron + dev only — defensive optional chaining) -->
-            <div
-              class="header-btn"
-              @click="window.electronAPI?.openDevtools?.()"
-              @mouseenter="$store.game.setHovered('help', { isHelp: true, title: 'Dev Tools', desc: 'Content browser' })"
-              @mouseleave="$store.game.setHovered(null)"
-              role="button"
-              aria-label="Open Dev Tools"
-              tabindex="0"
-              @keydown.enter="window.electronAPI?.openDevtools?.()"
-            >
-              🛠️
-            </div>
+            <!-- Dev Tools Button (Electron in development only) -->
+            <template x-if="$store.game.showDevTools">
+              <div
+                class="header-btn"
+                @click="window.electronAPI?.openDevtools?.()"
+                @mouseenter="$store.game.setHovered('help', { isHelp: true, title: 'Dev Tools', desc: 'Content browser' })"
+                @mouseleave="$store.game.setHovered(null)"
+                role="button"
+                aria-label="Open Dev Tools"
+                tabindex="0"
+                @keydown.enter="window.electronAPI?.openDevtools?.()"
+              >
+                🛠️
+              </div>
+            </template>
 
             <!-- Fullscreen Button -->
             <div
